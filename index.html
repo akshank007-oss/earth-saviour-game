@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+    <head>
+      
+
+  <title>Earth Saviour Game</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: rgb(255, 255, 255);
+      font-family: Arial, sans-serif;
+      color: rgb(0, 0, 0);
+    }
+    
+    #player {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background-image: url("https://i.postimg.cc/3xxsqfZg/Screenshot-2025-12-12-160356.png");
+      background-size: cover;
+      background-repeat: no-repeat;
+      transform: translate(-50%, -50%);
+}
+
+
+    .enemy {
+      position: absolute;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: left 0.02s linear, top 0.02s linear;
+    }
+
+.enemy-type1 {
+  width: 60px;
+  height: 60px;
+  background-image: url("https://i.postimg.cc/yYL6QbZX/Screenshot-2025-12-12-172945.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.enemy-type2 {
+  width: 60px;
+  height: 60px;
+  background-image: url("https://i.postimg.cc/qR1ZVyxd/Screenshot-2025-12-12-173004.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.enemy-type3 {
+  width: 60px;
+  height: 60px;
+  background-image: url("https://i.postimg.cc/KcNmjHJ3/Screenshot-2025-12-12-172953.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.enemy-type4 {
+  width: 45px;
+  height: 45px;
+  background-image: url("https://i.postimg.cc/NjdNrgm8/Screenshot-2025-12-12-151609.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.enemy-type5 {
+  width: 40px;
+  height: 40px;
+  background-image: url("https://i.postimg.cc/LsqVYjm7/Screenshot-2025-12-12-151600.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.enemy-type6 {
+  width: 50px;
+  height: 50px;
+  background-image: url("https://i.postimg.cc/Hn3MPLpr/Screenshot-2025-12-12-151553.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+
+
+
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 18px;
+    }
+
+    #gameOver {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    #gameOver button {
+      padding: 10px 20px;
+      font-size: 20px;
+      background-color: #3b82f6;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div id="player"></div>
+<div id="hud">
+  <p>💕 HP: <span id="hp">100</span></p>
+  <p>✨ Score: <span id="score">0</span></p>
+</div>
+
+
+<div id="gameOver">
+  <h1>Game Over</h1>
+  <button id="restartBtn">Restart</button>
+  <br>
+  <button id="continueBtn" onclick="location.href='defeat2.html'">accept defeat...</button>
+</div>
+
+
+
+<script>
+  const player = document.getElementById("player");
+  const hudHp = document.getElementById("hp");
+  const hudScore = document.getElementById("score");
+  const gameOverScreen = document.getElementById("gameOver");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let enemies = [];
+  let hp = 100;
+  let score = 0;
+  let running = true;
+  const center = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+  // Position player
+  function updatePlayer() {
+    player.style.left = center.x + "px";
+    player.style.top = center.y + "px";
+  }
+
+  updatePlayer();
+
+  function spawnEnemy() {
+    if (!running) return;
+    const enemy = document.createElement("div");
+    const typePool = [
+      "enemy-type1",
+      "enemy-type2",
+      "enemy-type3",
+      "enemy-type4",
+      "enemy-type5",
+      "enemy-type6"];
+
+    const type = typePool[Math.floor(Math.random()*typePool.length)];
+    enemy.classList.add("enemy", type);
+
+    // spawn outside the screen
+    let x, y;
+    const side = Math.floor(Math.random() * 4);
+    if (side === 0) { x = Math.random()*window.innerWidth; y = 0; }
+    else if (side === 1) { x = Math.random()*window.innerWidth; y = window.innerHeight; }
+    else if (side === 2) { x = 0; y = Math.random()*window.innerHeight; }
+    else { x = window.innerWidth; y = Math.random()*window.innerHeight; }
+
+    enemy.style.left = x + "px";
+    enemy.style.top = y + "px";
+
+    enemy.dataset.type = type;
+    enemy.dataset.hp = type === "tank" ? 3 : 1;
+
+    enemy.addEventListener("click", () => {
+      let enemyHp = parseInt(enemy.dataset.hp);
+      enemyHp--;
+      if (enemyHp <= 0) {
+        enemy.remove();
+        enemies = enemies.filter(e => e !== enemy);
+        score += type === "tank" ? 10 : type === "fast" ? 8 : 5;
+        hudScore.textContent = score;
+      } else {
+        enemy.dataset.hp = enemyHp;
+      }
+    });
+
+    document.body.appendChild(enemy);
+    enemies.push(enemy);
+  }
+
+  function moveEnemies() {
+    if (!running) return;
+    enemies.forEach(enemy => {
+      const rect = enemy.getBoundingClientRect();
+      const x = rect.left + rect.width/2;
+      const y = rect.top + rect.height/2;
+      const dx = center.x - x;
+      const dy = center.y - y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      const speed = enemy.dataset.type === "fast" ? 1.2 : enemy.dataset.type === "tank" ? 0.5 : 0.8;
+
+      const newX = x + (dx/dist)*speed - rect.width/2;
+      const newY = y + (dy/dist)*speed - rect.height/2;
+      enemy.style.left = newX + "px";
+      enemy.style.top = newY + "px";
+
+      if (dist < 40) {
+        hp = Math.max(hp-1,0);
+        hudHp.textContent = hp;
+        if (hp <= 0) endGame();
+      }
+    });
+    requestAnimationFrame(moveEnemies);
+  }
+
+  function endGame() {
+    running = false;
+    gameOverScreen.style.display = "flex";
+  }
+
+  restartBtn.addEventListener("click", () => {
+    enemies.forEach(e => e.remove());
+    enemies = [];
+    hp = 100;
+    score = 0;
+    hudHp.textContent = hp;
+    hudScore.textContent = score;
+    running = true;
+    gameOverScreen.style.display = "none";
+    moveEnemies();  // <-- Restart movement loop
+  });
+
+
+
+  setInterval(spawnEnemy, 2000);
+  moveEnemies();
+</script>
+
+
+</html>
