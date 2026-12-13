@@ -1,89 +1,19 @@
-.enemy-type1 {
-  width: 45px;
-  height: 45px;
-  background-image: url("images/enemy1.png");
-  background-size: cover;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+body {
+  @apply bg-gray-900 overflow-hidden;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.enemy-type2 {
-  width: 40px;
-  height: 40px;
-  background-image: url("images/enemy2.png");
-  background-size: cover;
-}
-
-.enemy-type3 {
-  width: 50px;
-  height: 50px;
-  background-image: url("images/enemy3.png");
-  background-size: cover;
-}
-
-.enemy-type4 {
-  width: 42px;
-  height: 42px;
-  background-image: url("images/enemy4.png");
-  background-size: cover;
-}
-
-.enemy-type5 {
-  width: 48px;
-  height: 48px;
-  background-image: url("images/enemy5.png");
-  background-size: cover;
-}
-
-.enemy-type6 {
-  width: 55px;
-  height: 55px;
-  background-image: url("images/enemy6.png");
-  background-size: cover;
-}
-
-#player {
-  width: 400px;
-  height: 400px;
-  align-items: center;
-}
-
-#hud {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  font-size: 18px;
-  color: black;
-  padding: 10px;
-  border-radius: 8px;
-}
-
-#player {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 500px;
-  height: 500px;
-  transform: translate(-50%, -50%);
-  background-size: cover;
-  background-repeat: no-repeat;
-  z-index: 1; /* low so HUD sits above */
-  pointer-events: auto;
-}
-
-#gameOver h1 {
-  color: black; /* or any dark color */
-  font-size: 48px;
-  margin-bottom: 20px;
-}
-
-#restartBtn {
-  background-color: #4CAF50; /* green button */
-  color: white;               /* button text white */
-  padding: 15px 32px;
-  font-size: 16px;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-}
-#restartBtn:hover {
-  background-color: #45a049; /* darker green on hover */
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
 }
